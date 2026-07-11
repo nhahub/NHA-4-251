@@ -1,82 +1,68 @@
 # SwagLabs Automation Testing
 
-Selenium + TestNG UI automation suite for [saucedemo.com](https://www.saucedemo.com/), covering login, cart, checkout, sidebar navigation, logout, and performance-threshold checks. Built with the Page Object pattern and reports via Allure.
+Selenium + TestNG suite for [saucedemo.com](https://www.saucedemo.com/). Covers login, cart, checkout, sidebar, logout, and a handful of performance checks that track known bugs in the app (mostly around the `performance_glitch_user` account).
 
-## Prerequisites
+## Requirements
 
-- JDK 11+
-- Maven 3.6+
-- Google Chrome installed (ChromeDriver is downloaded/matched automatically by WebDriverManager)
+JDK 11+, Maven, and Chrome installed. ChromeDriver is downloaded and matched automatically by WebDriverManager, so there's nothing to install manually there.
 
-## Setup
+## Getting started
 
-1. Clone the repo and go into the project folder:
-   ```
-   cd swaglabs-tests
-   ```
-2. Copy the env template and adjust if needed (the defaults already point at the public SauceDemo instance and its published test accounts):
-   ```
-   cp .env.example .env
-   ```
+cd into `swaglabs-tests`, then copy the env template:
 
-### Configuration (`.env`)
+```
+cp .env.example .env
+```
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `BASE_URL` | `https://www.saucedemo.com/` | App under test |
-| `BROWSER` | `chrome` | Browser to run (Chrome only, currently) |
-| `HEADLESS` | `false` | Run Chrome headless |
-| `STANDARD_USER` | `standard_user` | Main test account |
-| `LOCKED_OUT_USER` | `locked_out_user` | Account used for lockout tests |
-| `PERFORMANCE_GLITCH_USER` | `performance_glitch_user` | Account used for the performance suite |
-| `USER_PASSWORD` | `secret_sauce` | Shared password for all test accounts |
+The defaults point at the public SauceDemo site with its published demo accounts, so you can usually leave it as-is. Edit `.env` if you want to point at a different environment, run headless, etc:
 
-Real environment variables (e.g. set by CI) override `.env`, which overrides the built-in defaults — no code changes needed to point the suite at a different environment.
+- `BASE_URL` - app under test
+- `BROWSER` - chrome (only option right now)
+- `HEADLESS` - true/false
+- `STANDARD_USER`, `LOCKED_OUT_USER`, `PERFORMANCE_GLITCH_USER`, `USER_PASSWORD` - the SauceDemo test accounts
 
-## Running the tests
+Real environment variables (e.g. set by CI) take priority over `.env`, so you can override things without touching any files.
 
-Run the full suite (defined in `testng.xml`):
+## Running tests
+
 ```
 mvn test
 ```
 
-Run a single test class:
+runs everything listed in `testng.xml`. To run just one class:
+
 ```
 mvn test -Dtest=LoginTest
 ```
 
-Run headless (e.g. for CI):
-```
-set HEADLESS=true && mvn test        # Windows cmd
-$env:HEADLESS="true"; mvn test       # PowerShell
-```
+For a headless run, set `HEADLESS=true` before calling `mvn test`.
 
-## Viewing the Allure report
+## Allure report
 
-Each run writes results to `target/allure-results`. Generate and open the HTML report with:
+Results land in `target/allure-results` after a run. To view them:
+
 ```
 mvn allure:serve
 ```
-This prints a local URL (e.g. `http://127.0.0.1:PORT`) — open it in a browser. Failed tests include an attached screenshot automatically.
 
-## Known/expected failures
+It prints a local URL - open that in a browser. Failed tests get a screenshot attached automatically.
 
-A few tests intentionally document existing bugs in the app rather than passing:
-- `PerformanceTest` — several thresholds (login render, products refresh, back-navigation) fail because the `performance_glitch_user` account is deliberately slow.
-- `CheckoutValidationTest.emptyCartCannotProceedToCheckout` / `invalidZipFormatIsRejected` — the app doesn't currently block these cases.
-- `SidebarTest.clickingOutsideClosesDashboard` — clicking outside the sidebar overlay doesn't close it in the current build.
+## A few tests are supposed to fail
 
-These are expected failures, not regressions from this test suite.
+Some tests exist to document bugs, not to pass:
 
-## Project structure
+- `PerformanceTest` has a few threshold assertions that fail because `performance_glitch_user` is deliberately slow.
+- `CheckoutValidationTest.emptyCartCannotProceedToCheckout` and `invalidZipFormatIsRejected` fail because the app doesn't actually block those cases.
+- `SidebarTest.clickingOutsideClosesDashboard` fails because clicking outside the sidebar currently doesn't close it.
 
-```
-src/test/java
-├── base/         BaseTest — WebDriver lifecycle (setup/teardown)
-├── config/       EnvConfig — reads .env / environment variables
-├── constants/    AppConstants — shared timeouts, URLs, error strings, product list
-├── listeners/    TestListener — attaches a screenshot to Allure on test failure
-├── pages/        Page objects (one per screen)
-├── tests/        TestNG test classes
-└── utils/        PerformanceUtils — stopwatch helper for timing assertions
-```
+Seeing these fail is expected - it's not a broken suite.
+
+## Layout
+
+- `base/` - WebDriver setup/teardown
+- `config/` - reads `.env` and environment variables
+- `constants/` - shared timeouts, URLs, error strings, product list
+- `listeners/` - attaches screenshots to Allure on failure
+- `pages/` - page objects
+- `tests/` - the TestNG test classes
+- `utils/` - stopwatch helper used by the performance tests
