@@ -1,0 +1,24 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="SwagLabsCoreSuite">
+    <listeners>
+        <listener class-name="io.qameta.allure.testng.AllureTestNg"/>
+        <listener class-name="listeners.TestListener"/>
+    </listeners>
+    <test name="CoreJourneys">
+        <classes>
+            <class name="tests.LoginTest"/>
+            <class name="tests.LoginNegativeTest"/>
+            <class name="tests.AddToCartTest"/>
+            <class name="tests.CheckoutTest"/>
+            <class name="tests.CheckoutValidationTest"/>
+            <class name="tests.SidebarTest"/>
+            <class name="tests.LogoutTest"/>
+            <class name="tests.AddRemoveAllProductsTest"/>
+        </classes>
+    </test>
+    <test name="PerformanceGlitchUserJourneys">
+        <classes>
+            <class name="tests.PerformanceTest"/>
+        </classes>
+    </test>
+</suite>
